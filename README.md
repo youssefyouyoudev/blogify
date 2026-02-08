@@ -1,59 +1,64 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+## Blogify
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Modern Laravel 12 blogging platform with polished publishing, engagement, and admin workflows. Ships with strong defaults: CSP + security headers, input normalization, throttling, sitemap + canonical SEO, and stateless social login.
 
-## About Laravel
+### What you get
+- Reader experience: category filters, slugged posts, published_at gating, canonical/meta/OG image, sitemap.xml
+- Engagement: authenticated comments and like toggles, per-post rate limiting, denormalized counts on create/delete
+- Admin: password-gated dashboard, CRUD for posts and categories, per-page caps, engagement stats (views/likes/comments)
+- Auth: email/password with remember-me, logout, Google/Facebook via Socialite (stateless)
+- Security: CSP + hardening headers, request normalization, admin token/password gate, active_url checks, SVG image block, auth/comment/like/admin throttles
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### Stack
+- Laravel 12 (PHP 8.2), Eloquent, Pest
+- Vite, Bootstrap 5 via CDN (see resources/css/app.css)
+- Socialite (Google, Facebook)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Getting started
+1) Install PHP deps: `composer install`
+2) Install JS deps: `npm install`
+3) Copy env: `copy .env.example .env` (PowerShell) or `cp .env.example .env`
+4) Generate key: `php artisan key:generate`
+5) Configure database in .env, then migrate: `php artisan migrate`
+6) Seed sample admin + categories + posts (optional): `php artisan db:seed`
+7) Run app: `php artisan serve`
+8) Assets: `npm run dev` for HMR, `npm run build` for production
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Environment keys
+- Base: APP_NAME, APP_URL, APP_ENV, APP_DEBUG
+- Admin: ADMIN_PASSWORD (form login), ADMIN_TOKEN (header/query token for middleware)
+- SEO: APP_DESCRIPTION, APP_META_IMAGE
+- Social login: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, FACEBOOK_CLIENT_ID, FACEBOOK_CLIENT_SECRET, optional GOOGLE_REDIRECT_URI / FACEBOOK_REDIRECT_URI (defaults to {APP_URL}/auth/{provider}/callback)
 
-## Learning Laravel
+### Admin access
+- Form: visit /admin/login and enter ADMIN_PASSWORD (default changeme). Session flag admin_token_valid unlocks admin routes.
+- Token: send X-Admin-Token: {ADMIN_TOKEN} (or ?token=) once; middleware sets the session flag.
+- Seeder: admin@example.com / password with role=admin also seeds the admin session flag when logged in.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### Data model and content
+- Posts belong to categories and authors; comments and likes belong to posts and users; counts denormalize on create/delete.
+- Seeds: one admin author plus 30+ curated posts across categories with staggered published_at dates (see [database/seeders/DatabaseSeeder.php](database/seeders/DatabaseSeeder.php)).
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Security & reliability
+- Headers: CSP, frame/sniff/referrer/permissions, conditional HSTS (see [app/Http/Middleware/SecurityHeaders.php](app/Http/Middleware/SecurityHeaders.php)); update sources if you add CDNs.
+- Input hygiene: trims non-sensitive input except passwords/uploads (see [app/Http/Middleware/NormalizeInput.php](app/Http/Middleware/NormalizeInput.php)).
+- Admin gate: header/query token or password session check (see [app/Http/Middleware/EnsureAdminToken.php](app/Http/Middleware/EnsureAdminToken.php)).
+- Rate limits: auth login/register/admin login (5/min); comments and likes (10/min per user/IP per post) in [app/Providers/AppServiceProvider.php](app/Providers/AppServiceProvider.php).
+- Validation: Form Requests block SVG post images, require active_url for external links, enforce 12+ char strong passwords on registration.
 
-## Laravel Sponsors
+### Routes you will use
+- Public: `/` (feed, ?category=slug), `/posts/{slug}`, `/sitemap.xml`
+- Auth: `/login`, `/register`, `/auth/{provider}/redirect`, `/auth/{provider}/callback`, `/logout`
+- Profile: `/profile`
+- Engagement: `/posts/{slug}/comments`, `/posts/{slug}/like`
+- Admin: `/admin/login`, `/admin`, `/admin/posts`, `/admin/categories`
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### Testing
+- Run suite: `php artisan test --compact`
+- Add tests (Pest): `php artisan make:test --pest Feature/MyFeatureTest`
 
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Quality and deploy
+- Format PHP: `vendor/bin/pint --dirty --format agent`
+- Build assets: `npm run build`
+- After env is final: `php artisan config:cache` and `php artisan route:cache`
+- Ensure APP_URL matches the deployed host for Socialite callbacks and canonical URLs; serve over HTTPS for HSTS
