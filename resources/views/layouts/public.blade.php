@@ -65,6 +65,13 @@
             background: linear-gradient(135deg, #3244b2, #5c4dfa);
         }
 
+        .brand-logo {
+            display: inline-block;
+            width: 36px;
+            height: 36px;
+            object-fit: contain;
+        }
+
         .hero-banner {
             background: linear-gradient(135deg, #dde6ff, #afc8ff);
             border-radius: 18px;
@@ -109,7 +116,7 @@
     <nav class="navbar navbar-expand-lg navbar-light navbar-blog py-3">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{{ route('home') }}">
-                <span class="brand-mark d-inline-block"></span>
+                <img src="{{ asset('images/icon.png') }}" alt="Blogify logo" class="brand-logo">
                 <span>Blogify</span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain" aria-controls="navMain" aria-expanded="false" aria-label="Toggle navigation">
