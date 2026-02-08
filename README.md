@@ -1,13 +1,18 @@
-## Blogify
+## Blogify 🚀
 
 Modern Laravel 12 blogging platform with polished publishing, engagement, and admin workflows. Ships with strong defaults: CSP + security headers, input normalization, throttling, sitemap + canonical SEO, and stateless social login.
 
 ### What you get
-- Reader experience: category filters, slugged posts, published_at gating, canonical/meta/OG image, sitemap.xml
-- Engagement: authenticated comments and like toggles, per-post rate limiting, denormalized counts on create/delete
-- Admin: password-gated dashboard, CRUD for posts and categories, per-page caps, engagement stats (views/likes/comments)
-- Auth: email/password with remember-me, logout, Google/Facebook via Socialite (stateless)
-- Security: CSP + hardening headers, request normalization, admin token/password gate, active_url checks, SVG image block, auth/comment/like/admin throttles
+- 📖 Reader experience: category filters, slugged posts, published_at gating, canonical/meta/OG image, sitemap.xml
+- 💬 Engagement: authenticated comments and like toggles, per-post rate limiting, denormalized counts on create/delete
+- 🛠️ Admin: password-gated dashboard, CRUD for posts and categories, per-page caps, engagement stats (views/likes/comments)
+- 🔐 Auth: email/password with remember-me, logout, Google/Facebook via Socialite (stateless)
+- 🛡️ Security: CSP + hardening headers, request normalization, admin token/password gate, active_url checks, SVG image block, auth/comment/like/admin throttles
+
+### Users, roles, and permissions
+- 👀 Visitors: browse posts, filter by category, view sitemap; cannot engage without signing in.
+- ✍️ Registered users: create an account or use Google/Facebook, edit profile (name/website/bio), post comments, toggle likes; all engagement is throttled.
+- 🧭 Admins: everything above, plus manage posts and categories, see dashboard stats, and access admin routes after passing the admin gate (password or token). Seeder user: admin@example.com / password with role=admin.
 
 ### Stack
 - Laravel 12 (PHP 8.2), Eloquent, Pest
